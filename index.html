@@ -20,19 +20,19 @@
         <div class="main-content">
             <div class="left-panel">
                 <div class="widget">
-                    <div class="widget-header">👔 DRESS UP MILOU! 👔</div>
+                    <div class="widget-header">👔 PLAYER 1 - MILOU! 👔</div>
                     <div class="widget-content">
                         <div class="outfit-grid">
-                            <button class="outfit-btn" data-outfit="0">🐕 Naked</button>
-                            <button class="outfit-btn" data-outfit="1">👑 Royal</button>
-                            <button class="outfit-btn" data-outfit="2">🎩 Fancy</button>
-                            <button class="outfit-btn" data-outfit="3">🦸 Hero</button>
-                            <button class="outfit-btn" data-outfit="4">🏴‍☠️ Pirate</button>
-                            <button class="outfit-btn" data-outfit="5">🎸 Rocker</button>
-                            <button class="outfit-btn" data-outfit="6">🌈 Rainbow</button>
-                            <button class="outfit-btn" data-outfit="7">🎄 Xmas</button>
-                            <button class="outfit-btn" data-outfit="8">🚀 Space</button>
-                            <button class="outfit-btn" data-outfit="9">🧙 Wizard</button>
+                            <button class="outfit-btn player1-btn" data-outfit="0" data-player="1">🐕 Naked</button>
+                            <button class="outfit-btn player1-btn" data-outfit="1" data-player="1">👑 Royal</button>
+                            <button class="outfit-btn player1-btn" data-outfit="2" data-player="1">🎩 Fancy</button>
+                            <button class="outfit-btn player1-btn" data-outfit="3" data-player="1">🦸 Hero</button>
+                            <button class="outfit-btn player1-btn" data-outfit="4" data-player="1">🏴‍☠️ Pirate</button>
+                            <button class="outfit-btn player1-btn" data-outfit="5" data-player="1">🎸 Rocker</button>
+                            <button class="outfit-btn player1-btn" data-outfit="6" data-player="1">🌈 Rainbow</button>
+                            <button class="outfit-btn player1-btn" data-outfit="7" data-player="1">🎄 Xmas</button>
+                            <button class="outfit-btn player1-btn" data-outfit="8" data-player="1">🚀 Space</button>
+                            <button class="outfit-btn player1-btn" data-outfit="9" data-player="1">🧙 Wizard</button>
                         </div>
                     </div>
                 </div>
@@ -47,18 +47,58 @@
             </div>
             
             <div class="center-panel">
-                <div class="corgi-display">
-                    <div class="pet-display">
-                        <canvas id="petCanvas" width="250" height="250"></canvas>
+                <div class="multiplayer-arena">
+                    <div class="player-section">
+                        <div class="player-header">🏆 PLAYER 1 🏆</div>
+                        <div class="pet-display">
+                            <canvas id="player1Canvas" width="200" height="200"></canvas>
+                        </div>
+                        <div class="corgi-info">
+                            <div class="corgi-name">🐕 MILOU 🐕</div>
+                            <div id="player1OutfitName" class="outfit-name">Natural Corgi</div>
+                        </div>
                     </div>
-                    <div class="corgi-info">
-                        <div class="corgi-name">🐕 MILOU THE CORGI 🐕</div>
-                        <div id="outfitName" class="outfit-name">Click an outfit to dress me up!</div>
+                    
+                    <div class="vs-section">
+                        <div class="vs-text">VS</div>
+                        <div class="battle-status">
+                            <div class="status-text">FASHION BATTLE!</div>
+                            <button id="randomBattle" class="battle-btn">🎲 RANDOM BATTLE!</button>
+                        </div>
+                    </div>
+                    
+                    <div class="player-section">
+                        <div class="player-header">🏆 PLAYER 2 🏆</div>
+                        <div class="pet-display">
+                            <canvas id="player2Canvas" width="200" height="200"></canvas>
+                        </div>
+                        <div class="corgi-info">
+                            <div class="corgi-name">🐕 BISCUIT 🐕</div>
+                            <div id="player2OutfitName" class="outfit-name">Natural Corgi</div>
+                        </div>
                     </div>
                 </div>
             </div>
             
             <div class="right-panel">
+                <div class="widget">
+                    <div class="widget-header">👔 PLAYER 2 - BISCUIT! 👔</div>
+                    <div class="widget-content">
+                        <div class="outfit-grid">
+                            <button class="outfit-btn player2-btn" data-outfit="0" data-player="2">🐕 Naked</button>
+                            <button class="outfit-btn player2-btn" data-outfit="1" data-player="2">👑 Royal</button>
+                            <button class="outfit-btn player2-btn" data-outfit="2" data-player="2">🎩 Fancy</button>
+                            <button class="outfit-btn player2-btn" data-outfit="3" data-player="2">🦸 Hero</button>
+                            <button class="outfit-btn player2-btn" data-outfit="4" data-player="2">🏴‍☠️ Pirate</button>
+                            <button class="outfit-btn player2-btn" data-outfit="5" data-player="2">🎸 Rocker</button>
+                            <button class="outfit-btn player2-btn" data-outfit="6" data-player="2">🌈 Rainbow</button>
+                            <button class="outfit-btn player2-btn" data-outfit="7" data-player="2">🎄 Xmas</button>
+                            <button class="outfit-btn player2-btn" data-outfit="8" data-player="2">🚀 Space</button>
+                            <button class="outfit-btn player2-btn" data-outfit="9" data-player="2">🧙 Wizard</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- EMBER TO REACT MIGRATION AD -->
                 <div class="banner-ad ember-ad">
                     <div class="ad-header">🔥 SPONSORED 🔥</div>

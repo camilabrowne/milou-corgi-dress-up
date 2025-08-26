@@ -493,69 +493,154 @@ const outfits = {
     }
 };
 
-// Game state
-let currentOutfit = 0;
-let canvas, ctx;
+// Multiplayer Game state
+let player1Outfit = 0;
+let player2Outfit = 0;
+let player1Canvas, player1Ctx;
+let player2Canvas, player2Ctx;
 
-// Initialize the game
+// Initialize the multiplayer game
 document.addEventListener('DOMContentLoaded', () => {
-    canvas = document.getElementById('petCanvas');
-    ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
+    // Set up canvases
+    player1Canvas = document.getElementById('player1Canvas');
+    player1Ctx = player1Canvas.getContext('2d');
+    player1Ctx.imageSmoothingEnabled = false;
     
-    // Draw initial corgi
-    drawCorgi();
+    player2Canvas = document.getElementById('player2Canvas');
+    player2Ctx = player2Canvas.getContext('2d');
+    player2Ctx.imageSmoothingEnabled = false;
+    
+    // Draw initial corgis
+    drawCorgi(1);
+    drawCorgi(2);
     
     // Set up outfit buttons
     setupOutfitButtons();
     
+    // Set up battle button
+    setupBattleButton();
+    
     // Add some fun console messages
-    console.log('🐕 MILOU THE CORGI IS READY FOR FASHION! 🐕');
-    console.log('👔 Click outfits to dress up our adorable corgi! 👔');
+    console.log('🐕🐕 MULTIPLAYER CORGI FASHION BATTLE! 🐕🐕');
+    console.log('👔 Player 1: Milou vs Player 2: Biscuit! 👔');
+    console.log('🎮 Use Q-P keys for Player 1, A-; keys for Player 2! 🎮');
 });
 
 function setupOutfitButtons() {
-    const outfitButtons = document.querySelectorAll('.outfit-btn');
-    
-    outfitButtons.forEach((button, index) => {
+    // Player 1 buttons
+    const player1Buttons = document.querySelectorAll('.player1-btn');
+    player1Buttons.forEach((button, index) => {
         button.addEventListener('click', () => {
-            // Remove active class from all buttons
-            outfitButtons.forEach(btn => btn.classList.remove('active'));
+            // Remove active class from all player 1 buttons
+            player1Buttons.forEach(btn => btn.classList.remove('active'));
             
             // Add active class to clicked button
             button.classList.add('active');
             
             // Change outfit
-            currentOutfit = index;
-            drawCorgi();
-            updateOutfitName();
+            player1Outfit = index;
+            drawCorgi(1);
+            updateOutfitName(1);
             
-            // Add some fun effects
-            console.log(`🎭 Milou is now wearing: ${outfits[index].name}!`);
+            console.log(`🎭 Player 1 (Milou) is now wearing: ${outfits[index].name}!`);
         });
     });
     
-    // Set initial active button
-    outfitButtons[0].classList.add('active');
+    // Player 2 buttons
+    const player2Buttons = document.querySelectorAll('.player2-btn');
+    player2Buttons.forEach((button, index) => {
+        button.addEventListener('click', () => {
+            // Remove active class from all player 2 buttons
+            player2Buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Add active class to clicked button
+            button.classList.add('active');
+            
+            // Change outfit
+            player2Outfit = index;
+            drawCorgi(2);
+            updateOutfitName(2);
+            
+            console.log(`🎭 Player 2 (Biscuit) is now wearing: ${outfits[index].name}!`);
+        });
+    });
+    
+    // Set initial active buttons
+    player1Buttons[0].classList.add('active');
+    player2Buttons[0].classList.add('active');
 }
 
-function drawCorgi() {
+function setupBattleButton() {
+    const battleButton = document.getElementById('randomBattle');
+    battleButton.addEventListener('click', () => {
+        // Random outfits for both players
+        const randomOutfit1 = Math.floor(Math.random() * 10);
+        const randomOutfit2 = Math.floor(Math.random() * 10);
+        
+        // Update outfits
+        player1Outfit = randomOutfit1;
+        player2Outfit = randomOutfit2;
+        
+        // Update button states
+        document.querySelectorAll('.player1-btn').forEach((btn, index) => {
+            btn.classList.toggle('active', index === randomOutfit1);
+        });
+        
+        document.querySelectorAll('.player2-btn').forEach((btn, index) => {
+            btn.classList.toggle('active', index === randomOutfit2);
+        });
+        
+        // Redraw both corgis
+        drawCorgi(1);
+        drawCorgi(2);
+        updateOutfitName(1);
+        updateOutfitName(2);
+        
+        // Battle announcement
+        console.log(`⚔️ RANDOM BATTLE! Milou: ${outfits[randomOutfit1].name} vs Biscuit: ${outfits[randomOutfit2].name}!`);
+        
+        // Show battle result after a delay
+        setTimeout(() => {
+            const winner = Math.random() < 0.5 ? 1 : 2;
+            const winnerName = winner === 1 ? 'Milou' : 'Biscuit';
+            const statusText = document.querySelector('.status-text');
+            statusText.textContent = `🏆 ${winnerName.toUpperCase()} WINS! 🏆`;
+            
+            // Reset after 3 seconds
+            setTimeout(() => {
+                statusText.textContent = 'FASHION BATTLE!';
+            }, 3000);
+        }, 1000);
+    });
+}
+
+function drawCorgi(player) {
+    const canvas = player === 1 ? player1Canvas : player2Canvas;
+    const ctx = player === 1 ? player1Ctx : player2Ctx;
+    const outfit = player === 1 ? player1Outfit : player2Outfit;
+    
     // Clear canvas with starry background
     ctx.fillStyle = '#000022';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
     // Add some sparkles
-    addSparkles();
+    addSparkles(ctx, canvas);
     
     // Draw the Neopet-style corgi
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
-    drawCorgiBase(ctx, centerX, centerY, 1.2);
+    
+    // Draw base corgi with slight variation for Player 2
+    if (player === 2) {
+        drawCorgiBase(ctx, centerX, centerY, 1.0, true); // Slightly different for Biscuit
+    } else {
+        drawCorgiBase(ctx, centerX, centerY, 1.0);
+    }
     
     // Draw outfit overlay if exists
-    const outfit = outfits[currentOutfit];
-    if (outfit.drawFunction) {
-        outfit.drawFunction(ctx, centerX, centerY, 1.2);
+    const outfitData = outfits[outfit];
+    if (outfitData.drawFunction) {
+        outfitData.drawFunction(ctx, centerX, centerY, 1.0);
     }
 }
 
@@ -590,12 +675,12 @@ function drawOutfitOverlay(overlay, baseX, baseY, pixelSize) {
     }
 }
 
-function addSparkles() {
-    const sparkleCount = 12;
+function addSparkles(ctx, canvas) {
+    const sparkleCount = 8;
     for (let i = 0; i < sparkleCount; i++) {
         const x = Math.random() * canvas.width;
         const y = Math.random() * canvas.height;
-        const size = Math.random() * 3 + 1;
+        const size = Math.random() * 2 + 1;
         
         ctx.fillStyle = `hsl(${Math.random() * 360}, 100%, 80%)`;
         ctx.fillRect(x, y, size, size);
@@ -608,10 +693,216 @@ function addSparkles() {
     }
 }
 
-function updateOutfitName() {
-    const outfitNameElement = document.getElementById('outfitName');
-    const outfit = outfits[currentOutfit];
-    outfitNameElement.textContent = `Wearing: ${outfit.name}`;
+function updateOutfitName(player) {
+    const outfitNameElement = document.getElementById(`player${player}OutfitName`);
+    const outfit = player === 1 ? player1Outfit : player2Outfit;
+    outfitNameElement.textContent = outfits[outfit].name;
+}
+
+// Update the drawCorgiBase function to support variations
+function drawCorgiBase(ctx, centerX, centerY, scale = 1, isPlayer2 = false) {
+    const s = scale;
+    
+    // Helper function for drawing with gradients
+    function createGradient(x, y, radius, color1, color2) {
+        const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        gradient.addColorStop(0, color1);
+        gradient.addColorStop(1, color2);
+        return gradient;
+    }
+    
+    // Slight color variation for Player 2 (Biscuit)
+    const baseColor1 = isPlayer2 ? '#E6B87D' : '#F4A460';
+    const baseColor2 = isPlayer2 ? '#CD853F' : '#D2691E';
+    const accentColor = isPlayer2 ? '#DDA0DD' : '#FFB6C1';
+    
+    // Body (oval shape)
+    ctx.fillStyle = createGradient(centerX, centerY + 20*s, 60*s, baseColor1, baseColor2);
+    ctx.beginPath();
+    ctx.ellipse(centerX, centerY + 20*s, 45*s, 35*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    // Body outline
+    ctx.strokeStyle = '#8B4513';
+    ctx.lineWidth = 2*s;
+    ctx.stroke();
+    
+    // Head (larger oval)
+    ctx.fillStyle = createGradient(centerX, centerY - 15*s, 50*s, baseColor1, baseColor2);
+    ctx.beginPath();
+    ctx.ellipse(centerX, centerY - 15*s, 40*s, 35*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Ears (triangular, floppy)
+    // Left ear
+    ctx.fillStyle = createGradient(centerX - 25*s, centerY - 35*s, 20*s, baseColor2, '#8B4513');
+    ctx.beginPath();
+    ctx.ellipse(centerX - 25*s, centerY - 35*s, 15*s, 20*s, -0.3, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Right ear
+    ctx.fillStyle = createGradient(centerX + 25*s, centerY - 35*s, 20*s, baseColor2, '#8B4513');
+    ctx.beginPath();
+    ctx.ellipse(centerX + 25*s, centerY - 35*s, 15*s, 20*s, 0.3, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Inner ears (pink/purple variation)
+    ctx.fillStyle = accentColor;
+    ctx.beginPath();
+    ctx.ellipse(centerX - 25*s, centerY - 35*s, 8*s, 12*s, -0.3, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    ctx.beginPath();
+    ctx.ellipse(centerX + 25*s, centerY - 35*s, 8*s, 12*s, 0.3, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    // Snout (smaller oval)
+    ctx.fillStyle = createGradient(centerX, centerY - 5*s, 20*s, '#F5DEB3', '#DEB887');
+    ctx.beginPath();
+    ctx.ellipse(centerX, centerY - 5*s, 18*s, 12*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.strokeStyle = '#8B4513';
+    ctx.lineWidth = 1.5*s;
+    ctx.stroke();
+    
+    // Nose (black triangle)
+    ctx.fillStyle = '#000000';
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY - 12*s);
+    ctx.lineTo(centerX - 6*s, centerY - 2*s);
+    ctx.lineTo(centerX + 6*s, centerY - 2*s);
+    ctx.closePath();
+    ctx.fill();
+    
+    // Mouth (curved line)
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 2*s;
+    ctx.beginPath();
+    ctx.arc(centerX, centerY - 2*s, 8*s, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+    
+    // Eyes (large, expressive Neopet-style)
+    const eyeColor = isPlayer2 ? '#228B22' : '#4169E1'; // Green for Player 2, Blue for Player 1
+    
+    // Left eye white
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.ellipse(centerX - 15*s, centerY - 20*s, 12*s, 15*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 1*s;
+    ctx.stroke();
+    
+    // Right eye white
+    ctx.beginPath();
+    ctx.ellipse(centerX + 15*s, centerY - 20*s, 12*s, 15*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Left eye iris
+    ctx.fillStyle = createGradient(centerX - 15*s, centerY - 20*s, 10*s, eyeColor, '#191970');
+    ctx.beginPath();
+    ctx.ellipse(centerX - 15*s, centerY - 20*s, 8*s, 10*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    // Right eye iris
+    ctx.beginPath();
+    ctx.ellipse(centerX + 15*s, centerY - 20*s, 8*s, 10*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    // Left pupil
+    ctx.fillStyle = '#000000';
+    ctx.beginPath();
+    ctx.ellipse(centerX - 15*s, centerY - 18*s, 4*s, 6*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    // Right pupil
+    ctx.beginPath();
+    ctx.ellipse(centerX + 15*s, centerY - 18*s, 4*s, 6*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    // Eye highlights (sparkly Neopet style)
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(centerX - 12*s, centerY - 25*s, 3*s, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    ctx.beginPath();
+    ctx.arc(centerX + 18*s, centerY - 25*s, 3*s, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    // Smaller highlights
+    ctx.beginPath();
+    ctx.arc(centerX - 18*s, centerY - 15*s, 1.5*s, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    ctx.beginPath();
+    ctx.arc(centerX + 12*s, centerY - 15*s, 1.5*s, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    // Legs (short corgi legs!)
+    ctx.fillStyle = createGradient(centerX - 25*s, centerY + 45*s, 15*s, baseColor1, baseColor2);
+    // Front left leg
+    ctx.beginPath();
+    ctx.ellipse(centerX - 25*s, centerY + 45*s, 8*s, 15*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.strokeStyle = '#8B4513';
+    ctx.lineWidth = 1.5*s;
+    ctx.stroke();
+    
+    // Front right leg
+    ctx.beginPath();
+    ctx.ellipse(centerX - 10*s, centerY + 45*s, 8*s, 15*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Back left leg
+    ctx.beginPath();
+    ctx.ellipse(centerX + 10*s, centerY + 45*s, 8*s, 15*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Back right leg
+    ctx.beginPath();
+    ctx.ellipse(centerX + 25*s, centerY + 45*s, 8*s, 15*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Paws (little ovals)
+    ctx.fillStyle = '#8B4513';
+    ctx.beginPath();
+    ctx.ellipse(centerX - 25*s, centerY + 58*s, 6*s, 4*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    ctx.beginPath();
+    ctx.ellipse(centerX - 10*s, centerY + 58*s, 6*s, 4*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    ctx.beginPath();
+    ctx.ellipse(centerX + 10*s, centerY + 58*s, 6*s, 4*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    ctx.beginPath();
+    ctx.ellipse(centerX + 25*s, centerY + 58*s, 6*s, 4*s, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    // Tail (fluffy and curved)
+    ctx.fillStyle = createGradient(centerX + 40*s, centerY + 10*s, 20*s, baseColor1, baseColor2);
+    ctx.beginPath();
+    ctx.ellipse(centerX + 40*s, centerY + 10*s, 12*s, 18*s, 0.5, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.strokeStyle = '#8B4513';
+    ctx.lineWidth = 1.5*s;
+    ctx.stroke();
+    
+    // Tail tip (white)
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.ellipse(centerX + 45*s, centerY - 2*s, 6*s, 8*s, 0.5, 0, 2 * Math.PI);
+    ctx.fill();
 }
 
 // Keyboard shortcuts for outfits
@@ -765,7 +1056,9 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-console.log('🌟 MILOU\'S DRESS-UP GAME LOADED! 🌟');
-console.log('🎮 Use number keys 0-9 to change outfits quickly!');
+console.log('🌟 MULTIPLAYER CORGI FASHION BATTLE LOADED! 🌟');
+console.log('🐕 Player 1: Milou (Blue Eyes) vs Player 2: Biscuit (Green Eyes) 🐕');
+console.log('🎮 Use number keys 0-9 to change outfits for both players!');
+console.log('🎲 Click "RANDOM BATTLE!" for surprise outfit showdown!');
 console.log('🎪 Press SPACE for auto-cycle fashion show!');
-console.log('🐕 Have fun dressing up Milou! 🐕');
+console.log('👥 Two players, double the fun! 👥');
